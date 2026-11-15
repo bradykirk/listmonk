@@ -294,6 +294,11 @@ func (a *App) UpdateBrand(c echo.Context) error {
 
 func (a *App) saveBrand(c echo.Context, b brands.Brand) error {
 	if err := a.brands.Store.Upsert(b); err != nil {
+		// FORK(hcm): ext_brands_link_host_unique (one brand per link host).
+		var pqErr *pq.Error
+		if errors.As(err, &pqErr) && pqErr.Code == "23505" && pqErr.Constraint == "ext_brands_link_host_unique" {
+			return echo.NewHTTPError(http.StatusConflict, "another brand already uses this link host")
+		}
 		a.log.Printf("error saving brand %s: %v", b.Slug, err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "error saving brand")
 	}
@@ -308,10 +313,13 @@ func (a *App) saveBrand(c echo.Context, b brands.Brand) error {
 // template, or media file cannot be deleted (409).
 func (a *App) DeleteBrand(c echo.Context) error {
 	slug := c.Param("slug")
-	if _, ok, err := a.brands.Store.Get(slug); err != nil {
+	if b, ok, err := a.brands.Store.Get(slug); err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "error loading brand")
 	} else if !ok {
 		return echo.NewHTTPError(http.StatusNotFound, "unknown brand")
+	} else if b.LinkHost != "" {
+		// FORK(hcm): a link host is permanent (brands.ErrLinkHostPermanent).
+		return echo.NewHTTPError(http.StatusConflict, brands.ErrLinkHostPermanent.Error())
 	}
 	if err := a.brands.Store.Delete(slug); err != nil {
 		if errors.Is(err, brands.ErrBrandInUse) {

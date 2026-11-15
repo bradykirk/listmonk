@@ -818,7 +818,9 @@ The result is frozen on the campaign (`Campaign.LinkRoot`) for the life of the p
 `GET https://<host>/ext/link-host-check/<lookup>` (public route, no redirects, TLS
 verified, 5 s) returns the paired response token that only this process holds for 30 s.
 A host routed to another Listmonk, or a server that echoes the request, is refused. An
-absent `link_host` in a PUT keeps the stored value; `""` clears it.
+absent `link_host` in a PUT keeps the stored value. Since 2026-11-15 a set `link_host` is
+permanent: a change or `""` is refused (`ErrLinkHostPermanent`), and a brand with a link
+host cannot be deleted (409). See "Brand public pages" below.
 
 **Operating rules.**
 - A host that appeared in delivered mail stays routed (DNS, Coolify domain, valid
@@ -848,3 +850,60 @@ marked lines.
 | `cmd/handlers.go` | Public route `GET /ext/link-host-check/:token`. |
 | `cmd/brands.go` | Create/Update bind `brands.BrandRequest` and call `applyLinkHost`. |
 | `frontend/src/views/settings/Brands.vue` | "Link host" form field and table column. |
+
+## Brand public pages and list-scoped unsubscribe (hcm branch, Nov 2026)
+
+Plan: email-infra `docs/plans/2026-11-15-creator-welcome-and-brand-pages.md` (Part B,
+Codex-reviewed twice). A request whose `Host` is a brand's `link_host` is a **brand host**
+request (`brands.BrandForHost`, fresh read, cached per request in `App.publicBrand`).
+
+**On a brand host:**
+- Every public page renders with the brand's name and link host as `SiteName`/`RootURL`, and
+  no links to the public form or archive (`tplRenderer.Render`). The instance's custom logo
+  and favicon (`app.logo_url`, `app.favicon_url`) are dropped, so the page shows Listmonk's
+  neutral default assets (template fallback, unchanged upstream file).
+- `GET /subscription/:campUUID/:subUUID` shows one unsubscribe button: no preferences,
+  blocklist, export or wipe, whatever the settings or `?manage=true` say.
+- `POST /subscription/:campUUID/:subUUID` unsubscribes only from the campaign's lists that
+  belong to the brand; `manage`, `blocklist` and `l` are ignored, and the unsubscribe is
+  recorded in `campaign_unsubs` (deduped) like upstream. A campaign with no list of the
+  brand → 404.
+- 404: `/subscription/form` (GET/POST), `/api/public/lists`, `/api/public/subscription`,
+  `/api/public/archive`, `/archive*`, `/subscription/optin/*`, `/subscription/export/*`,
+  `/subscription/wipe/*` (`notOnBrandHost`).
+- Every other host (RI) keeps upstream behavior.
+
+**List-scoped unsubscribe** for creator welcome emails (sent by the email-infra gateway as tx
+messages, which have no `UnsubscribeURL`): `GET /unsubscribe/:listUUID/:subUUID` is a
+confirm page that changes nothing; `POST` (any body, so RFC 8058 one-click works)
+unsubscribes that subscriber from that one list. Both answer 404 unless the host is a brand
+host and the list belongs to that brand. A list UUID that no longer exists → 200 "not
+subscribed". The write (`Store.UnsubscribeFromLists`) sets `updated_at = NOW()` only on rows
+it changes: the gateway reads it as the withdrawal time. It never blocklists.
+
+**One brand per link host.** `ext_brands_link_host_unique` (partial unique index, created by
+`Bootstrap`); a save that would duplicate a host answers 409. `BrandForHost` fails closed
+(error → 500) if two brands ever share a host.
+
+**Operating rules.** A link host is permanent once set (delivered links and brand scoping key
+on it). An emergency change is a manual DB edit
+(`UPDATE ext.brands SET link_host = ... WHERE slug = ...`), only after the old host's mail
+can no longer be clicked, and it voids that host's `/unsubscribe` links.
+
+**Tests.** `go test ./internal/brands/` (DB tests need `LISTMONK_TEST_DSN`). Local e2e:
+`PGDSN=<local admin DSN> bash scripts/fork/brand-pages-e2e.sh` (shared subscriber on RI, CT
+and TA lists; checks pages, one-click, refusals, `updated_at`, and the RI host unchanged).
+
+**New files.** `internal/brands/publichost.go` (+ test), `cmd/brandhost_fork.go`,
+`scripts/fork/brand-pages-e2e.sh`.
+
+**Upstream files changed.**
+
+| File | Change |
+| --- | --- |
+| `cmd/public.go` | `tplRenderer.Render` brand branch; `SubscriptionPage` and `SubscriptionPrefs` brand-host branches (marked FORK(hcm)). |
+| `cmd/handlers.go` | `notOnBrandHost` wraps on the public routes listed above; routes `GET/POST /unsubscribe/:listUUID/:subUUID`. |
+| `cmd/brands.go` | `DeleteBrand` refuses a brand with a link host. |
+| `internal/brands/linkcheck.go` | `ErrLinkHostPermanent` in `ApplyLinkHost`. |
+| `internal/brands/schema.sql` | Unique index on non-empty `link_host`. |
+| `cmd/brands.go` (`saveBrand`) | 409 on the unique index. |

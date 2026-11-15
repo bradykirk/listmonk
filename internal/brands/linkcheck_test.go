@@ -108,8 +108,15 @@ func TestApplyLinkHost(t *testing.T) {
 	if err := ApplyLinkHost(&b, nil, "https://kept.example.net", fail); err != nil || b.LinkHost != "https://kept.example.net" {
 		t.Fatalf("absent: %q %v", b.LinkHost, err)
 	}
-	if err := ApplyLinkHost(&b, str(""), "https://kept.example.net", fail); err != nil || b.LinkHost != "" {
-		t.Fatalf("clear: %q %v", b.LinkHost, err)
+	// FORK(hcm) 2026-11-15: a set link host is permanent (no clear, no change).
+	if err := ApplyLinkHost(&b, str(""), "https://kept.example.net", fail); !errors.Is(err, ErrLinkHostPermanent) {
+		t.Fatalf("clear: want ErrLinkHostPermanent, got %q %v", b.LinkHost, err)
+	}
+	if err := ApplyLinkHost(&b, str("https://other.example.net"), "https://kept.example.net", ok); !errors.Is(err, ErrLinkHostPermanent) {
+		t.Fatalf("change: want ErrLinkHostPermanent, got %q %v", b.LinkHost, err)
+	}
+	if err := ApplyLinkHost(&b, str(""), "", fail); err != nil || b.LinkHost != "" {
+		t.Fatalf("empty stays empty: %q %v", b.LinkHost, err)
 	}
 	if err := ApplyLinkHost(&b, str("https://kept.example.net/"), "https://kept.example.net", fail); err != nil || b.LinkHost != "https://kept.example.net" {
 		t.Fatalf("unchanged: %q %v", b.LinkHost, err)

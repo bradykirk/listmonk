@@ -23,3 +23,5 @@ CREATE TABLE IF NOT EXISTS ext.media_brands (
 
 -- Per-brand link host (2026-11-10). Empty = the instance root URL.
 ALTER TABLE ext.brands ADD COLUMN IF NOT EXISTS link_host TEXT NOT NULL DEFAULT '';
+-- FORK(hcm) 2026-11-15: a link host names one brand (brand public pages key on it).
+CREATE UNIQUE INDEX IF NOT EXISTS ext_brands_link_host_unique ON ext.brands (link_host) WHERE link_host <> '';

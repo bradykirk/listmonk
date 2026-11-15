@@ -104,6 +104,19 @@ var (
 
 // Render executes and renders a template for echo.
 func (t *tplRenderer) Render(w io.Writer, name string, data any, c echo.Context) error {
+	// FORK(hcm): on a brand link host, the page carries the brand's root URL and
+	// name, no instance logo, and no links to the public form or archive.
+	if app, ok := c.Get("app").(*App); ok {
+		if b, isBrand, err := app.publicBrand(c); err == nil && isBrand {
+			return t.templates.ExecuteTemplate(w, name, tplData{
+				SiteName:     b.Name,
+				RootURL:      b.LinkHost,
+				AssetVersion: t.AssetVersion,
+				Data:         data,
+				L:            app.i18n,
+			})
+		}
+	}
 	return t.templates.ExecuteTemplate(w, name, tplData{
 		SiteName:            t.SiteName,
 		RootURL:             t.RootURL,
@@ -223,6 +236,13 @@ func (a *App) SubscriptionPage(c echo.Context) error {
 		return c.Render(http.StatusOK, tplMessage, makeMsgTpl(a.i18n.T("public.noSubTitle"), "", a.i18n.Ts("public.blocklisted")))
 	}
 
+	// FORK(hcm): on a brand link host, one unsubscribe button only.
+	if _, isBrand, err := a.publicBrand(c); err != nil {
+		return a.renderPublicError(c)
+	} else if isBrand {
+		return c.Render(http.StatusOK, "subscription", a.brandUnsubTpl(s, subUUID))
+	}
+
 	// Only show preference management if it's enabled in settings.
 	if a.cfg.Privacy.AllowPreferences {
 		out.ShowManage = showManage
@@ -261,6 +281,14 @@ func (a *App) SubscriptionPrefs(c echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return c.Render(http.StatusBadRequest, tplMessage,
 			makeMsgTpl(a.i18n.T("public.errorTitle"), "", a.i18n.T("globals.messages.invalidData")))
+	}
+
+	// FORK(hcm): on a brand link host, unsubscribe from the brand's lists of the
+	// campaign only; manage, blocklist and list choices are ignored.
+	if b, isBrand, err := a.publicBrand(c); err != nil {
+		return a.renderPublicError(c)
+	} else if isBrand {
+		return a.brandUnsubscribeCampaign(c, b)
 	}
 
 	// Simple unsubscribe.

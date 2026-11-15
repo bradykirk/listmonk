@@ -288,32 +288,35 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		}
 
 		// Public APIs.
-		g.GET("/api/public/lists", a.GetPublicLists)
-		g.POST("/api/public/subscription", a.PublicSubscription)
+		g.GET("/api/public/lists", a.notOnBrandHost(a.GetPublicLists))             // FORK(hcm): brand hosts 404
+		g.POST("/api/public/subscription", a.notOnBrandHost(a.PublicSubscription)) // FORK(hcm)
 		g.GET("/api/public/captcha/altcha", a.AltchaChallenge)
 		if a.cfg.EnablePublicArchive {
-			g.GET("/api/public/archive", a.GetCampaignArchives)
+			g.GET("/api/public/archive", a.notOnBrandHost(a.GetCampaignArchives)) // FORK(hcm)
 		}
 
 		// /public/static/* file server is registered in initHTTPServer().
 		// Public subscriber facing views.
-		g.GET("/subscription/form", a.SubscriptionFormPage)
-		g.POST("/subscription/form", a.SubscriptionForm)
+		g.GET("/subscription/form", a.notOnBrandHost(a.SubscriptionFormPage)) // FORK(hcm)
+		g.POST("/subscription/form", a.notOnBrandHost(a.SubscriptionForm))    // FORK(hcm)
 		g.GET("/subscription/:campUUID/:subUUID", noIndex(a.hasUUID(a.hasSub(a.SubscriptionPage), "campUUID", "subUUID")))
 		g.POST("/subscription/:campUUID/:subUUID", a.hasUUID(a.hasSub(a.SubscriptionPrefs), "campUUID", "subUUID"))
-		g.GET("/subscription/optin/:subUUID", noIndex(a.hasUUID(a.hasSub(a.OptinPage), "subUUID")))
-		g.POST("/subscription/optin/:subUUID", a.hasUUID(a.hasSub(a.OptinPage), "subUUID"))
-		g.POST("/subscription/export/:subUUID", a.hasUUID(a.hasSub(a.SelfExportSubscriberData), "subUUID"))
-		g.POST("/subscription/wipe/:subUUID", a.hasUUID(a.hasSub(a.WipeSubscriberData), "subUUID"))
+		g.GET("/subscription/optin/:subUUID", a.notOnBrandHost(noIndex(a.hasUUID(a.hasSub(a.OptinPage), "subUUID"))))         // FORK(hcm)
+		g.POST("/subscription/optin/:subUUID", a.notOnBrandHost(a.hasUUID(a.hasSub(a.OptinPage), "subUUID")))                 // FORK(hcm)
+		g.POST("/subscription/export/:subUUID", a.notOnBrandHost(a.hasUUID(a.hasSub(a.SelfExportSubscriberData), "subUUID"))) // FORK(hcm)
+		g.POST("/subscription/wipe/:subUUID", a.notOnBrandHost(a.hasUUID(a.hasSub(a.WipeSubscriberData), "subUUID")))         // FORK(hcm)
+		// FORK(hcm): list-scoped unsubscribe for creator welcome emails (brand hosts only).
+		g.GET("/unsubscribe/:listUUID/:subUUID", noIndex(a.hasUUID(a.hasSub(a.BrandUnsubscribePage), "listUUID", "subUUID")))
+		g.POST("/unsubscribe/:listUUID/:subUUID", a.hasUUID(a.hasSub(a.BrandUnsubscribe), "listUUID", "subUUID"))
 		g.GET("/link/:linkUUID/:campUUID/:subUUID", noIndex(a.hasUUID(a.LinkRedirect, "linkUUID", "campUUID", "subUUID")))
 		g.GET("/campaign/:campUUID/:subUUID", noIndex(a.hasUUID(a.ViewCampaignMessage, "campUUID", "subUUID")))
 		g.GET("/campaign/:campUUID/:subUUID/px.png", noIndex(a.hasUUID(a.RegisterCampaignView, "campUUID", "subUUID")))
 
 		if a.cfg.EnablePublicArchive {
-			g.GET("/archive", a.CampaignArchivesPage)
-			g.GET("/archive.xml", a.GetCampaignArchivesFeed)
-			g.GET("/archive/:id", a.CampaignArchivePage)
-			g.GET("/archive/latest", a.CampaignArchivePageLatest)
+			g.GET("/archive", a.notOnBrandHost(a.CampaignArchivesPage))             // FORK(hcm)
+			g.GET("/archive.xml", a.notOnBrandHost(a.GetCampaignArchivesFeed))      // FORK(hcm)
+			g.GET("/archive/:id", a.notOnBrandHost(a.CampaignArchivePage))          // FORK(hcm)
+			g.GET("/archive/latest", a.notOnBrandHost(a.CampaignArchivePageLatest)) // FORK(hcm)
 		}
 
 		g.GET("/public/custom.css", serveCustomAppearance("public.custom_css"))

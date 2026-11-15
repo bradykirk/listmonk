@@ -113,9 +113,17 @@ type BrandRequest struct {
 	LinkHost *string `json:"link_host"`
 }
 
+// ErrLinkHostPermanent is returned when a request changes or clears a link host
+// that is already set. FORK(hcm): delivered emails (campaign links, creator
+// welcome unsubscribe links) use the host, and brand-scoped public pages key on
+// it, so it must not change. An emergency change is a manual DB edit
+// (PATCHES.md).
+var ErrLinkHostPermanent = errors.New("link host is permanent once set: delivered emails use it")
+
 // ApplyLinkHost sets b.LinkHost from the request, or keeps prev when the field
 // is absent. It normalizes the value and, for a new non-empty host, calls
-// verify (Verify through the public route) before accepting it.
+// verify (Verify through the public route) before accepting it. A set host
+// cannot change or be cleared (ErrLinkHostPermanent).
 func ApplyLinkHost(b *Brand, req *string, prev string, verify func(host string) error) error {
 	b.LinkHost = prev
 	if req == nil {
@@ -124,6 +132,9 @@ func ApplyLinkHost(b *Brand, req *string, prev string, verify func(host string) 
 	host, err := NormalizeLinkHost(*req)
 	if err != nil {
 		return err
+	}
+	if prev != "" && host != prev {
+		return ErrLinkHostPermanent
 	}
 	if host != "" && host != prev {
 		if err := verify(host); err != nil {
