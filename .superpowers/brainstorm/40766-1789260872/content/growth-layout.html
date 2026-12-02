@@ -1,0 +1,127 @@
+<style>
+  .dash { background:#fff; border:1px solid #e3e6ea; border-radius:8px; padding:16px; font-size:13px; color:#333; }
+  .dash-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+  .dash-title { font-weight:600; font-size:15px; }
+  .range { display:flex; border:1px solid #cfd6de; border-radius:6px; overflow:hidden; }
+  .range span { padding:4px 9px; font-size:12px; color:#555; border-right:1px solid #cfd6de; }
+  .range span:last-child { border-right:0; }
+  .range .on { background:#0055d4; color:#fff; }
+  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:12px; }
+  .kpis.stack { grid-template-columns:1fr; }
+  .kpi { border:1px solid #e3e6ea; border-radius:6px; padding:8px 10px; }
+  .kpi .l { font-size:11px; color:#777; text-transform:uppercase; letter-spacing:.03em; }
+  .kpi .v { font-size:20px; font-weight:600; }
+  .kpi .v.pos { color:#1a8a4a; } .kpi .v.neg { color:#b33; }
+  .chart { position:relative; height:150px; border-left:1px solid #ccd; border-bottom:1px solid #ccd; display:flex; align-items:flex-end; gap:2px; padding:0 4px; }
+  .chart.tall { height:190px; }
+  .bar { flex:1; background:#4d8fdc; border-radius:2px 2px 0 0; }
+  .bar.neg { background:#e08080; border-radius:0 0 2px 2px; }
+  .chart svg { position:absolute; inset:0; width:100%; height:100%; }
+  .legend { display:flex; gap:14px; font-size:11px; color:#666; margin-top:6px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .old { margin-top:10px; border:1px dashed #cfd6de; border-radius:6px; padding:8px; color:#999; font-size:12px; text-align:center; }
+  .split2 { display:grid; grid-template-columns:200px 1fr; gap:10px; }
+  .updown { position:relative; height:90px; border-left:1px solid #ccd; display:flex; flex-direction:column; }
+  .updown .top, .updown .bot { flex:1; display:flex; gap:2px; padding:0 4px; }
+  .updown .top { align-items:flex-end; border-bottom:1px solid #ccd; }
+  .updown .bot { align-items:flex-start; }
+  .area { height:120px; }
+</style>
+
+<h2>Which layout should the audience growth section use?</h2>
+<p class="subtitle">It sits at the top of the home Dashboard, above the existing count tiles. Sample data, 30-day range. Click one, then answer in the terminal.</p>
+
+<div class="options">
+
+  <!-- A -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Numbers on top, one combined chart (recommended)</h3>
+      <p>Four numbers in a row. One chart: blue bars for daily signups, a line for audience size on a second axis. Unsubscribes appear only in the numbers.</p>
+      <div class="dash">
+        <div class="dash-head">
+          <span class="dash-title">Audience growth</span>
+          <span class="range"><span>7d</span><span class="on">30d</span><span>90d</span><span>12m</span></span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Audience now</div><div class="v">4,812</div></div>
+          <div class="kpi"><div class="l">New signups</div><div class="v">+386</div></div>
+          <div class="kpi"><div class="l">Unsubscribes</div><div class="v">&minus;41</div></div>
+          <div class="kpi"><div class="l">Net growth</div><div class="v pos">+345</div></div>
+        </div>
+        <div class="chart">
+          <div class="bar" style="height:30%"></div><div class="bar" style="height:45%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:38%"></div><div class="bar" style="height:52%"></div><div class="bar" style="height:28%"></div><div class="bar" style="height:18%"></div><div class="bar" style="height:40%"></div><div class="bar" style="height:61%"></div><div class="bar" style="height:35%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:30%"></div><div class="bar" style="height:25%"></div><div class="bar" style="height:20%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:70%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:42%"></div><div class="bar" style="height:36%"></div><div class="bar" style="height:26%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:39%"></div><div class="bar" style="height:47%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:33%"></div><div class="bar" style="height:29%"></div><div class="bar" style="height:24%"></div><div class="bar" style="height:50%"></div><div class="bar" style="height:63%"></div>
+          <svg viewBox="0 0 300 150" preserveAspectRatio="none"><polyline fill="none" stroke="#0b2e6b" stroke-width="2" points="0,120 20,116 40,112 60,109 80,104 100,101 120,97 140,93 160,88 180,82 200,76 220,71 240,65 260,58 280,52 300,45"/></svg>
+        </div>
+        <div class="legend"><span><i class="sw" style="background:#4d8fdc"></i>Signups per day</span><span><i class="sw" style="background:#0b2e6b"></i>Audience size</span></div>
+        <div class="old">existing Dashboard tiles (lists, campaigns, subscribers, views/clicks) continue below</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Audience line large, signups and unsubscribes below it</h3>
+      <p>A large area chart for audience size. Below it, a small chart with signups as bars up and unsubscribes as bars down. Shows both directions, uses more height.</p>
+      <div class="dash">
+        <div class="dash-head">
+          <span class="dash-title">Audience growth</span>
+          <span class="range"><span>7d</span><span class="on">30d</span><span>90d</span><span>12m</span></span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Audience now</div><div class="v">4,812</div></div>
+          <div class="kpi"><div class="l">New signups</div><div class="v">+386</div></div>
+          <div class="kpi"><div class="l">Unsubscribes</div><div class="v">&minus;41</div></div>
+          <div class="kpi"><div class="l">Net growth</div><div class="v pos">+345</div></div>
+        </div>
+        <div class="chart area" style="border-bottom:1px solid #ccd">
+          <svg viewBox="0 0 300 120" preserveAspectRatio="none"><polygon fill="#cfe0f7" points="0,100 20,97 40,94 60,92 80,88 100,85 120,82 140,78 160,74 180,69 200,63 220,59 240,53 260,47 280,42 300,36 300,120 0,120"/><polyline fill="none" stroke="#0055d4" stroke-width="2" points="0,100 20,97 40,94 60,92 80,88 100,85 120,82 140,78 160,74 180,69 200,63 220,59 240,53 260,47 280,42 300,36"/></svg>
+        </div>
+        <div class="legend"><span><i class="sw" style="background:#0055d4"></i>Audience size</span></div>
+        <div class="updown" style="margin-top:8px">
+          <div class="top">
+            <div class="bar" style="height:30%"></div><div class="bar" style="height:45%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:38%"></div><div class="bar" style="height:52%"></div><div class="bar" style="height:28%"></div><div class="bar" style="height:18%"></div><div class="bar" style="height:40%"></div><div class="bar" style="height:61%"></div><div class="bar" style="height:35%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:30%"></div><div class="bar" style="height:25%"></div><div class="bar" style="height:20%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:70%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:42%"></div><div class="bar" style="height:36%"></div><div class="bar" style="height:26%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:39%"></div><div class="bar" style="height:47%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:33%"></div><div class="bar" style="height:29%"></div><div class="bar" style="height:24%"></div><div class="bar" style="height:50%"></div><div class="bar" style="height:63%"></div>
+          </div>
+          <div class="bot">
+            <div class="bar neg" style="height:10%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:20%"></div><div class="bar neg" style="height:5%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:15%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:8%"></div><div class="bar neg" style="height:30%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:5%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:12%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:6%"></div><div class="bar neg" style="height:40%"></div><div class="bar neg" style="height:10%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:4%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:9%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:14%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:5%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:18%"></div><div class="bar neg" style="height:0"></div><div class="bar neg" style="height:7%"></div><div class="bar neg" style="height:0"></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="sw" style="background:#4d8fdc"></i>Signups</span><span><i class="sw" style="background:#e08080"></i>Unsubscribes</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Compact: numbers stacked left, chart right</h3>
+      <p>Uses less height, so the existing tiles stay higher on the page. Same combined chart as A, but narrower.</p>
+      <div class="dash">
+        <div class="dash-head">
+          <span class="dash-title">Audience growth</span>
+          <span class="range"><span>7d</span><span class="on">30d</span><span>90d</span><span>12m</span></span>
+        </div>
+        <div class="split2">
+          <div class="kpis stack">
+            <div class="kpi"><div class="l">Audience now</div><div class="v">4,812</div></div>
+            <div class="kpi"><div class="l">New signups</div><div class="v">+386</div></div>
+            <div class="kpi"><div class="l">Unsubscribes</div><div class="v">&minus;41</div></div>
+            <div class="kpi"><div class="l">Net growth</div><div class="v pos">+345</div></div>
+          </div>
+          <div>
+            <div class="chart tall">
+              <div class="bar" style="height:30%"></div><div class="bar" style="height:45%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:38%"></div><div class="bar" style="height:52%"></div><div class="bar" style="height:28%"></div><div class="bar" style="height:18%"></div><div class="bar" style="height:40%"></div><div class="bar" style="height:61%"></div><div class="bar" style="height:35%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:30%"></div><div class="bar" style="height:25%"></div><div class="bar" style="height:20%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:70%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:42%"></div><div class="bar" style="height:36%"></div><div class="bar" style="height:26%"></div><div class="bar" style="height:22%"></div><div class="bar" style="height:39%"></div><div class="bar" style="height:47%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:44%"></div><div class="bar" style="height:33%"></div><div class="bar" style="height:29%"></div><div class="bar" style="height:24%"></div><div class="bar" style="height:50%"></div><div class="bar" style="height:63%"></div>
+              <svg viewBox="0 0 300 190" preserveAspectRatio="none"><polyline fill="none" stroke="#0b2e6b" stroke-width="2" points="0,150 20,146 40,142 60,138 80,132 100,128 120,123 140,118 160,112 180,104 200,97 220,90 240,82 260,74 280,66 300,57"/></svg>
+            </div>
+            <div class="legend"><span><i class="sw" style="background:#4d8fdc"></i>Signups per day</span><span><i class="sw" style="background:#0b2e6b"></i>Audience size</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
